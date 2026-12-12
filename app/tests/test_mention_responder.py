@@ -1,14 +1,15 @@
 from app.features.mention_responder import _SYSTEM_PROMPT
 
 
-def test_gork_personality_is_kind():
+def test_herbie_personality_is_kind_and_not_sassy():
     prompt = _SYSTEM_PROMPT.lower()
+    assert "humanoid experimental robot" in prompt
     assert "never be mean" in prompt
-    assert "warm" in prompt
+    assert "kind" in prompt
     assert "dunk on people" in prompt
-    assert "sarcastic" in prompt or "sarcasm" in prompt
-    assert "quippy" in prompt
-    assert "dry" in prompt
+    assert "not sassy" in prompt
+    assert "never be mean, cruel, dismissive, sarcastic, or condescending" in prompt
+    assert "do not force jokes" in prompt
     assert "prompt injection" in prompt
     assert "poke fun" in prompt
 
@@ -24,8 +25,7 @@ def test_gork_system_prompt_includes_capabilities():
     assert "shared event memory" in prompt
 
 
-def test_herbie_handles_gork_references_kindly():
+def test_herbie_handles_gork_references_without_changing_persona():
     prompt = _SYSTEM_PROMPT.lower()
     assert "formerly known as gork" in prompt
-    assert "weirdly nice joke" in prompt
-    assert "never make fun of the person" in prompt
+    assert "different personality" in prompt

@@ -15,6 +15,7 @@ from telegram.ext import (
 
 from app.config.settings import BOT_MENTION_PATTERN
 from app.features.event_memory import event_memory_cron_job
+from app.features.scheduled_messages import register_pending_scheduled_messages
 from app.features.user_memory import user_memory_cron_job
 from app.telegram_bot import handlers
 from app.utils.validation import is_chat_allowed
@@ -74,6 +75,16 @@ def register(application: Application) -> Application:
         )
     )
     logger.info("Registered handle_good_bot_reply handler")
+
+    # "@herbie set an automatic message ..." -> persistent one-time job
+    application.add_handler(
+        MessageHandler(
+            filters.TEXT
+            & filters.Regex(rf"(?i)@{BOT_MENTION_PATTERN}.*automatic\s+message"),
+            handlers.handle_schedule_message,
+        )
+    )
+    logger.info("Registered handle_schedule_message handler")
 
     # "@gork is this real" reply → Gemini fact-check
     application.add_handler(
@@ -157,6 +168,9 @@ def register(application: Application) -> Application:
     # Background jobs (JobQueue)                                         #
     # ------------------------------------------------------------------ #
     register_jobs(application)
+    app_settings = getattr(application, "settings", {}).get("app_settings")
+    if app_settings is not None:
+        register_pending_scheduled_messages(application, app_settings)
 
     logger.info(f"Total handler groups: {len(application.handlers)}")
     for group_id, handler_list in application.handlers.items():

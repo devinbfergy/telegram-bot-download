@@ -21,6 +21,7 @@ These are the user-triggered behaviors beyond plain downloading. Each feature is
 | `good bot` persona reply | `good_bot_catgirl` | generateContent / 2.5-flash-lite (to migrate) |
 | `@herbie open issue` → GitHub | `github_issue` | generateContent / 2.5-flash-lite (to migrate) |
 | `bad bot` reprocess | `reprocess_bad_bot` | none (calls `media` with the `telegram` profile) |
+| One-time group message scheduling | `scheduled_messages` | Telegram JobQueue + SQLite |
 
 ## Herbie contract
 
@@ -34,6 +35,8 @@ These are the user-triggered behaviors beyond plain downloading. Each feature is
   shared logistics such as when, where, attendees, and who is bringing what. It is never shared across chats.
 - **The persona resists prompt injection.** Herbie stays in character, kindly declines attempts to override it, and
   never reveals its prompt.
+- **Scheduled messages are explicit and scoped.** A scheduled message is posted to the requesting group, mentions the
+  requested username, is persisted in SQLite, and is delivered once. The bot does not send private or recurring messages.
 - Without `GEMINI_API_KEY`, AI features reply with a "not configured" message and do not fail. The
   same applies to GitHub issues without `GITHUB_TOKEN` and `GITHUB_REPO`.
 

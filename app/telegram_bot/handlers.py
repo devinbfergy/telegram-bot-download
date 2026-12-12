@@ -11,6 +11,7 @@ from app.features.github_issue import open_github_issue
 from app.features.good_bot_catgirl import good_bot_catgirl
 from app.features.mention_responder import respond_to_mention
 from app.features.reprocess_bad_bot import reprocess_bad_bot
+from app.features.scheduled_messages import schedule_message
 from app.features.user_memory import show_user_memory
 from app.media.detectors import (
     is_image_url,
@@ -140,6 +141,16 @@ async def handle_good_bot_reply(
 
     settings: AppSettings = context.application.settings["app_settings"]
     await good_bot_catgirl(update, context, settings)
+
+
+async def handle_schedule_message(
+    update: Update, context: ContextTypes.DEFAULT_TYPE
+) -> None:
+    """Handle a one-time automatic message request."""
+    if not update.message or not update.message.text:
+        return
+    settings: AppSettings = context.application.settings["app_settings"]
+    await schedule_message(update, context, settings)
 
 
 async def handle_gork_is_this_real(

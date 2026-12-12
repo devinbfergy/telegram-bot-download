@@ -12,6 +12,7 @@ A Telegram group bot that downloads media from YouTube, Instagram, Facebook, and
 - **Fact-check** — reply to any message with `@herbie is this real` for a sourced verdict.
 - **GitHub issue creation** — `@herbie open issue <title>` summarises the chat and files a GitHub issue.
 - **User memory** — a daily job condenses each person's messages into a per-chat profile that Herbie uses for personal replies; `@herbie memory` shows them.
+- **Scheduled messages** — Herbie can schedule a one-time message in the current group, such as `@herbie set an automatic message to @username telling him "message" and have it send on the 12th of December at 7pm`.
 - **Chat allowlist** — only allowlisted chats and admin DMs are served; everything else is ignored.
 - All Gemini responses are grounded with Google Search, so answers reflect current events.
 
@@ -61,6 +62,7 @@ LOG_JSON=0                            # 1 = structured JSON logs
 | `SQLITE_DB_PATH`    | SQLite file (default: `/data/bot_messages.db`)           | No       |
 | `USER_MEMORY_ENABLED` | `0` disables the memory job (default: `1`)             | No       |
 | `USER_MEMORY_INTERVAL_HOURS` / `USER_MEMORY_WINDOW_HOURS` | Memory job interval / message window (default: 24) | No |
+| `BOT_TIMEZONE` | Timezone used when parsing scheduled message times (default: `UTC`) | No |
 
 ### Instagram session cookies
 

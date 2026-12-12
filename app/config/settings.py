@@ -86,6 +86,9 @@ EVENT_MEMORY_ENABLED = _get("EVENT_MEMORY_ENABLED", "1") in {"1", "true", "True"
 EVENT_MEMORY_INTERVAL_HOURS = float(_get("EVENT_MEMORY_INTERVAL_HOURS", "6.0"))
 EVENT_MEMORY_WINDOW_HOURS = float(_get("EVENT_MEMORY_WINDOW_HOURS", "168.0"))
 
+# Scheduled message settings. Times in user requests are interpreted here.
+BOT_TIMEZONE = _get("BOT_TIMEZONE", "UTC")
+
 # Chat allowlist settings
 # 1. Guys* Being Dudes: -1001400184101
 # 3. Clints (Sams) wedding: -5199749336
@@ -136,6 +139,9 @@ class AppSettings:
     event_memory_enabled: bool = EVENT_MEMORY_ENABLED
     event_memory_interval_hours: float = EVENT_MEMORY_INTERVAL_HOURS
     event_memory_window_hours: float = EVENT_MEMORY_WINDOW_HOURS
+
+    # Scheduled messages
+    bot_timezone: str = BOT_TIMEZONE
 
     # Chat allowlist settings
     allowed_chat_ids: set[int] = None  # type: ignore

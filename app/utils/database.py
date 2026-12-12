@@ -175,6 +175,21 @@ def init_db_sync(db_path: str) -> None:
             CREATE INDEX IF NOT EXISTS idx_event_memories_chat_updated
             ON event_memories (chat_id, updated_at)
         """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS scheduled_messages (
+                id               INTEGER PRIMARY KEY AUTOINCREMENT,
+                chat_id          INTEGER NOT NULL,
+                target_username  TEXT NOT NULL,
+                message_text     TEXT NOT NULL,
+                send_at          REAL NOT NULL,
+                created_at       REAL NOT NULL,
+                sent_at          REAL
+            )
+        """)
+        conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_scheduled_messages_pending
+            ON scheduled_messages (send_at, sent_at)
+        """)
         conn.commit()
         logger.info("database.initialized db_path=%s", db_path)
     finally:
@@ -816,3 +831,90 @@ def format_download_issues(issues: list[DownloadIssue]) -> str:
                 f"- [Failed Download] {issue.url} (requested by {sender}): {err}"
             )
     return "\n".join(lines)
+
+
+class ScheduledMessage(NamedTuple):
+    id: int
+    chat_id: int
+    target_username: str
+    message_text: str
+    send_at: float
+
+
+def _create_scheduled_message_sync(
+    db_path: str,
+    chat_id: int,
+    target_username: str,
+    message_text: str,
+    send_at: float,
+) -> int:
+    conn = sqlite3.connect(db_path)
+    try:
+        cursor = conn.execute(
+            """
+            INSERT INTO scheduled_messages
+                (chat_id, target_username, message_text, send_at, created_at)
+            VALUES (?, ?, ?, ?, ?)
+            """,
+            (chat_id, target_username, message_text, send_at, time.time()),
+        )
+        conn.commit()
+        return int(cursor.lastrowid)
+    finally:
+        conn.close()
+
+
+def _get_pending_scheduled_messages_sync(
+    db_path: str,
+) -> list[ScheduledMessage]:
+    conn = sqlite3.connect(db_path)
+    try:
+        rows = conn.execute(
+            """
+            SELECT id, chat_id, target_username, message_text, send_at
+            FROM scheduled_messages
+            WHERE sent_at IS NULL
+            ORDER BY send_at
+            """
+        ).fetchall()
+        return [ScheduledMessage(*row) for row in rows]
+    finally:
+        conn.close()
+
+
+def _mark_scheduled_message_sent_sync(db_path: str, message_id: int) -> None:
+    conn = sqlite3.connect(db_path)
+    try:
+        conn.execute(
+            "UPDATE scheduled_messages SET sent_at = ? WHERE id = ?",
+            (time.time(), message_id),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+
+async def create_scheduled_message(
+    db_path: str,
+    chat_id: int,
+    target_username: str,
+    message_text: str,
+    send_at: float,
+) -> int:
+    return await asyncio.to_thread(
+        _create_scheduled_message_sync,
+        db_path,
+        chat_id,
+        target_username,
+        message_text,
+        send_at,
+    )
+
+
+def get_pending_scheduled_messages(db_path: str) -> list[ScheduledMessage]:
+    """Return pending messages synchronously during application startup."""
+    return _get_pending_scheduled_messages_sync(db_path)
+
+
+async def mark_scheduled_message_sent(db_path: str, message_id: int) -> None:
+    await asyncio.to_thread(_mark_scheduled_message_sent_sync, db_path, message_id)
