@@ -13,7 +13,7 @@ telegram-bot-download/
 ├── app/
 │   ├── config/          # Configuration & constants
 │   ├── core/            # Core utilities (exceptions, logging, types)
-│   ├── features/        # Feature modules (Gork AI, user memory, GitHub issues, reprocessing)
+│   ├── features/        # Feature modules (Herbie AI, user memory, GitHub issues, reprocessing)
 │   ├── media/           # Media handling (download, detect, process, send)
 │   ├── telegram_bot/    # Telegram bot layer (handlers, routing, app factory)
 │   ├── tests/           # Unit tests
@@ -42,10 +42,10 @@ telegram-bot-download/
 - `types.py`: Shared type definitions
 
 **features/** - User-triggered Features (see `app/features/SPEC.md`)
-- `mention_responder.py`: Gork replies to `@gork` / bot-handle mentions
-- `ai_truth_check.py`: `@gork is this real` fact-check
-- `user_memory.py`: Per-chat user memory profiles (cron job + `@gork memory`)
-- `github_issue.py`: `@gork open issue` → GitHub issue
+- `mention_responder.py`: Herbie replies to `@herbie` / legacy bot-handle mentions
+- `ai_truth_check.py`: `@herbie is this real` fact-check
+- `user_memory.py`: Per-chat user memory profiles (cron job + `@herbie memory`)
+- `github_issue.py`: `@herbie open issue` → GitHub issue
 - `good_bot_catgirl.py`: `good bot` persona reply
 - `reprocess_bad_bot.py`: `bad bot` reply re-downloads with the `telegram` profile
 
@@ -244,7 +244,7 @@ pre-commit install
 | `APP_BASE_DIR` | Base dir; temp downloads go in `<base>/downloads` | No | cwd |
 | `LOG_LEVEL` | Logging level (DEBUG/INFO/WARNING/ERROR) | No | `INFO` |
 | `LOG_JSON` | `1` for structured JSON logs | No | `0` |
-| `GITHUB_TOKEN` / `GITHUB_REPO` | Token and `owner/repo` for `@gork open issue` | No | "" |
+| `GITHUB_TOKEN` / `GITHUB_REPO` | Token and `owner/repo` for `@herbie open issue` | No | "" |
 | `ALLOWED_CHAT_IDS` | Comma-separated chat IDs served (empty = all) | No | the two group chats |
 | `ADMIN_USERNAMES` / `ADMIN_USER_IDS` | Admins whose DMs are allowed | No | `megadevx` / `625304326` |
 | `SQLITE_DB_PATH` | SQLite message store | No | `/data/bot_messages.db` |

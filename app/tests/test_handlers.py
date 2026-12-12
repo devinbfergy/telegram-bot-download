@@ -114,7 +114,7 @@ async def test_start_handler():
     # Assert
     update.message.reply_html.assert_called_once()
     args, kwargs = update.message.reply_html.call_args
-    assert "<b>Video Downloader Bot is active!</b>" in args[0]
+    assert "<b>Herbie is ready to help!</b>" in args[0]
     assert kwargs["disable_notification"] is True
 
 

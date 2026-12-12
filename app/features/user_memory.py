@@ -34,7 +34,7 @@ GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
 GEMINI_MODEL = "gemini-2.5-flash"
 
 MEMORY_SYNTHESIS_PROMPT = """\
-You are an intelligent memory system for a Telegram chat bot called Gork.
+You are an intelligent memory system for a Telegram chat bot called Herbie.
 Your job is to maintain a memory profile of ONE SPECIFIC PERSON: '{name}' (username: {username}, user_id: {user_id}) in this chat.
 
 CRITICAL RULES TO AVOID MIXING UP USERS:
@@ -329,13 +329,13 @@ async def show_user_memory(
     # If Gemini is configured, ask for a quick witty recap
     if settings.gemini_api_key:
         tidbit_prompt = (
-            f"You are Gork, a slightly sarcastic, dry, but warm-hearted bot in a group chat of friends.\n"
+            f"You are Herbie, a kind, warm-hearted bot in a group chat of friends.\n"
             f"Someone asked to see what memories you have on '{name}'.\n\n"
             f"Here is the memory file on {name}:\n{memory_text}\n\n"
             "Instructions:\n"
-            "1. Give a quick, witty 1-2 sentence tidbit summarizing what you remember about them.\n"
+            "1. Give a quick, warm 1-2 sentence tidbit summarizing what you remember about them.\n"
             "2. Then present their key traits/facts in 2-3 brief bullet points.\n"
-            "3. Keep the total response under 80 words. Stay dry and quippy."
+            "3. Keep the total response under 80 words. Stay friendly and respectful."
         )
         tidbit = await call_gemini_for_memory(tidbit_prompt, settings)
         if tidbit:

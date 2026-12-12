@@ -2,14 +2,14 @@
 id: goal
 type: goal-and-requirements
 status: draft
-title: Telegram media-download bot with Gork AI assistant
+title: Telegram media-download bot with Herbie AI assistant
 ---
 
 ## Goal
 
 Keep a private group chat of friends in Telegram. When someone drops a link to a video, reel, short, or
 photo post, the bot sends the media straight into the chat, so nobody has to leave Telegram. The same bot
-is also "Gork", a sarcastic Gemini-powered member of the group. Gork answers questions, fact-checks
+is also "Herbie", a friendly Gemini-powered member of the group. Herbie answers questions, fact-checks
 claims, and remembers who people are.
 
 ## Problem
@@ -32,12 +32,12 @@ the admin's direct messages are served. Every other update is dropped.
   gallery-dl. Replying `bad bot` to a post re-downloads it with a Telegram-optimized profile.
 - **Instagram access.** Instagram is downloaded with a logged-in session. A host-side script keeps that
   session's cookies fresh.
-- **Gork chat.** Mentioning `@gork` or the bot's handle gets an in-character reply. Each reply is
+- **Herbie chat.** Mentioning `@herbie` or the bot's handle gets a friendly reply. Each reply is
   grounded in Google Search and in the last 10 minutes of chat.
-- **Fact-check.** Replying `@gork is this real` to a message returns a sourced verdict.
+- **Fact-check.** Replying `@herbie is this real` to a message returns a sourced verdict.
 - **User memory.** A periodic job condenses each person's recent messages into a short profile per
-  chat. Gork uses these profiles to personalize replies, and `@gork memory` shows them.
-- **GitHub issues.** `@gork open issue …` summarizes recent chat and files an issue on the configured repo.
+  chat. Herbie uses these profiles to personalize replies, and `@herbie memory` shows them.
+- **GitHub issues.** `@herbie open issue …` summarizes recent chat and files an issue on the configured repo.
 - **Good bot.** Saying `good bot` gets a playful, persona-driven reply.
 
 ## Non-goals

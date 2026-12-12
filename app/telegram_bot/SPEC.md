@@ -23,9 +23,9 @@ on that order:
 
 - **Group −1:** the allowlist guard (`is_chat_allowed`). It raises `ApplicationHandlerStop` for
   updates from disallowed chats.
-- **Group 0, most specific first:** `/start`, `bad bot` reply, `good bot`, `@gork is this real` reply,
-  `@gork open (an) issue`, messages *from* `@guys_being_dudes_bot`, `@gork|@guys_being_dudes_bot memory`,
-  generic `@gork|@guys_being_dudes_bot` mention, and finally the catch-all URL downloader
+- **Group 0, most specific first:** `/start`, `bad bot` reply, `good bot`, Herbie's `is this real` reply,
+  Herbie's `open (an) issue`, messages *from* a legacy bot alias, Herbie's `memory`,
+  generic Herbie mention, and finally the catch-all URL downloader
   (`TEXT & ~COMMAND`).
 - **Group 2:** a passive logger. It stores every text or caption message in the SQLite store and never
   stops propagation.

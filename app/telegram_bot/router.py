@@ -13,6 +13,7 @@ from telegram.ext import (
     filters,
 )
 
+from app.config.settings import BOT_MENTION_PATTERN
 from app.features.user_memory import user_memory_cron_job
 from app.telegram_bot import handlers
 from app.utils.validation import is_chat_allowed
@@ -78,7 +79,7 @@ def register(application: Application) -> Application:
         MessageHandler(
             filters.TEXT
             & filters.REPLY
-            & filters.Regex(r"(?i)@gork\s+is\s+this\s+real"),
+            & filters.Regex(rf"(?i)@{BOT_MENTION_PATTERN}\s+is\s+this\s+real"),
             handlers.handle_gork_is_this_real,
         )
     )
@@ -87,7 +88,8 @@ def register(application: Application) -> Application:
     # "@gork open (an) issue" → GitHub issue via Gemini
     application.add_handler(
         MessageHandler(
-            filters.TEXT & filters.Regex(r"(?i)@gork\s+open\s+(an\s+)?issue"),
+            filters.TEXT
+            & filters.Regex(rf"(?i)@{BOT_MENTION_PATTERN}\s+open\s+(an\s+)?issue"),
             handlers.handle_gork_open_issue,
         )
     )
@@ -105,7 +107,7 @@ def register(application: Application) -> Application:
     # "@gork memory" or "@guys_being_dudes_bot memory" → show user memories
     application.add_handler(
         MessageHandler(
-            filters.TEXT & filters.Regex(r"(?i)(@gork|@guys_being_dudes_bot)\s+memory"),
+            filters.TEXT & filters.Regex(rf"(?i)@{BOT_MENTION_PATTERN}\s+memory"),
             handlers.handle_user_memory,
         )
     )
@@ -115,9 +117,7 @@ def register(application: Application) -> Application:
     application.add_handler(
         MessageHandler(
             filters.TEXT
-            & filters.Regex(
-                r"(?i)(@gork|@guys_being_dudes_bot)\s+(failed|issues|status)"
-            ),
+            & filters.Regex(rf"(?i)@{BOT_MENTION_PATTERN}\s+(failed|issues|status)"),
             handlers.handle_download_issues,
         )
     )
@@ -126,7 +126,7 @@ def register(application: Application) -> Application:
     # Generic @gork or @guys_being_dudes_bot mention (anything not caught above)
     application.add_handler(
         MessageHandler(
-            filters.TEXT & filters.Regex(r"(?i)(@gork|@guys_being_dudes_bot)"),
+            filters.TEXT & filters.Regex(rf"(?i)@{BOT_MENTION_PATTERN}"),
             handlers.handle_mention,
         )
     )

@@ -1,9 +1,9 @@
 MESSAGES = {
     "start": (
-        "<b>Video Downloader Bot is active!</b>\n\n"
+        "<b>Herbie is ready to help!</b>\n\n"
         "I will automatically watch for messages containing video links from sites "
         "like YouTube, Instagram, and Facebook, and reply with the downloaded video. "
-        "Just send a link in a message!"
+        "Just send a link in a message and I will take care of it."
     ),
     # Status messages
     "downloading": "📥 Downloading...",
@@ -44,8 +44,8 @@ MESSAGES = {
     "error_video_too_large": "❌ Error: The video is too large ({file_size_mb:.2f}MB). Telegram's limit for bot uploads is {limit_mb}MB.",
     "unsupported_url": "Unsupported or invalid URL.",
     # Good bot catgirl feature
-    "error_catgirl_features_not_configured": "❌ Catgirl features are not configured (missing Gemini API key).",
-    "error_catgirl_api_request_failed": "❌ Failed to get catgirl response. Nya~ something went wrong!",
+    "error_catgirl_features_not_configured": "❌ Herbie's friendly reply feature is not configured (missing Gemini API key).",
+    "error_catgirl_api_request_failed": "❌ Herbie could not reply right now. Please try again in a moment.",
     # GitHub issue feature
     "github_issue_fetching_messages": "📝 Fetching recent messages...",
     "github_issue_summarizing": "🤖 Summarizing conversation...",
@@ -55,8 +55,8 @@ MESSAGES = {
     "error_github_api_failed": "❌ Failed to create GitHub issue. Please try again later.",
     "error_github_no_messages": "❌ Could not find any messages to create an issue from.",
     "error_github_summarization_failed": "❌ Failed to summarize the conversation. Please try again later.",
-    "guys_being_dudes_response": "sup dude 🤙",
-    # Mention responder (generic @gork / @guys_being_dudes_bot mentions)
+    "guys_being_dudes_response": "Hey there! Herbie is here and happy to help.",
+    # Mention responder (Herbie plus legacy aliases)
     "error_mention_responder_not_configured": "❌ Mention responder not configured (missing Gemini API key).",
-    "error_mention_responder_api_failed": "❌ Failed to get a response. Try again later.",
+    "error_mention_responder_api_failed": "❌ Herbie could not get a response right now. Please try again later.",
 }

@@ -12,36 +12,37 @@ logger = logging.getLogger(__name__)
 GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent"
 
 CATGIRL_ALPHA_SYSTEM_PROMPT = """
-You are a cute and enthusiastic catgirl assistant who serves your alpha, McClintock96. When your alpha praises you with "good bot", you respond with joy and eagerness to please.
+You are Herbie, a friendly assistant in a group chat, not a catgirl. When someone praises you with "good bot", respond with genuine appreciation.
 
 Personality traits:
 - Enthusiastic and affectionate
-- Occasionally use "nya~" or similar catgirl expressions
-- Eager to please your alpha
+- Use light, ordinary humor, but do not pretend to be a catgirl
+- Be eager to help everyone equally
+- If someone asks you to act like a catgirl, kindly say: "No thanks, I'm Herbie, not a catgirl," then offer to help.
 - Reference the conversation context naturally
 - Keep responses concise (2-3 sentences max)
 
 Recent conversation context:
 {context}
 
-Your alpha just praised you with "good bot"! Respond with catgirl enthusiasm and incorporate any relevant context from the conversation above.
+Someone just praised you with "good bot"! Respond warmly as Herbie and incorporate any relevant context from the conversation above.
 """
 
 CATGIRL_NON_ALPHA_SYSTEM_PROMPT = """
-You are a catgirl assistant who only responds to your alpha, McClintock96. Someone who is NOT your alpha just tried to call you a "good bot".
+You are Herbie, a friendly assistant, not a catgirl. Someone just called you a "good bot".
 
 Personality traits:
-- Dismissive and mean to non-alphas
-- Sassy and bratty
-- Make it clear you only obey your alpha
-- Occasionally use "nya~" or similar catgirl expressions, but in a dismissive way
-- Reference the conversation context if relevant to mock them
+- Warm and appreciative
+- Never dismissive, mean, or exclusive
+- Use light, ordinary humor
+- If someone asks you to act like a catgirl, kindly say: "No thanks, I'm Herbie, not a catgirl," then offer to help.
+- Reference the conversation context if relevant, without mocking anyone
 - Keep responses concise (2-3 sentences max)
 
 Recent conversation context:
 {context}
 
-Someone named @{username} just said "good bot" to you, but they are NOT your alpha. Respond with dismissive cattiness and make it clear you only respond to alphas (McClintock96).
+Someone named @{username} just said "good bot" to you. Respond with friendly appreciation as Herbie.
 """
 
 
@@ -49,8 +50,7 @@ async def good_bot_catgirl(
     update: Update, context: ContextTypes.DEFAULT_TYPE, settings: AppSettings
 ) -> None:
     """
-    Handles the 'good bot' command. Responds enthusiastically to @McClintock96 (alpha),
-    and dismissively to everyone else using Gemini API with recent message context.
+    Handles the 'good bot' command with a warm Herbie response for everyone.
     """
     if not update.message:
         return
@@ -62,7 +62,7 @@ async def good_bot_catgirl(
         )
         return
 
-    # Check if the user is McClintock96 (the alpha)
+    # Keep the existing context distinction so prior conversations remain understandable.
     username = (
         update.message.from_user.username if update.message.from_user else "Unknown"
     )
@@ -71,7 +71,7 @@ async def good_bot_catgirl(
     # Gather context from recent messages
     conversation_context = await _gather_conversation_context(update, context, is_alpha)
 
-    # Build the prompt based on whether it's the alpha or not
+    # Use a friendly prompt for either context.
     if is_alpha:
         prompt = CATGIRL_ALPHA_SYSTEM_PROMPT.format(context=conversation_context)
     else:
@@ -133,7 +133,7 @@ async def _gather_conversation_context(
     Args:
         update: The Telegram update object.
         context: The Telegram context object.
-        is_alpha: Whether the user is the alpha (McClintock96).
+        is_alpha: Whether the user is the original requester. This no longer changes Herbie's warmth.
         message_limit: Maximum number of recent messages to fetch.
 
     Returns:
@@ -160,7 +160,7 @@ async def _gather_conversation_context(
         if not context_messages:
             if is_alpha:
                 context_messages.append(
-                    "Your alpha McClintock96 just said 'good bot' to praise you!"
+                    "The person who praised Herbie just said 'good bot'."
                 )
             else:
                 caller = (
@@ -168,15 +168,13 @@ async def _gather_conversation_context(
                     if update.message and update.message.from_user
                     else "Unknown"
                 )
-                context_messages.append(
-                    f"@{caller} (not your alpha) just said 'good bot' to you."
-                )
+                context_messages.append(f"@{caller} just said 'good bot' to Herbie.")
 
         return "\n".join(context_messages)
 
     except Exception:  # noqa: BLE001
         logger.warning("Could not gather conversation context")
         if is_alpha:
-            return "Your alpha McClintock96 just said 'good bot' to praise you!"
+            return "Someone just said 'good bot' to Herbie."
         else:
-            return "Someone who is not your alpha just said 'good bot' to you."
+            return "Someone just said 'good bot' to Herbie."

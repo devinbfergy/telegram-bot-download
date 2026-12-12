@@ -57,6 +57,13 @@ API_TOKEN = _get("API_TOKEN", required=False)
 GEMINI_API_KEY = _get("GEMINI_API_KEY", required=False)
 AI_TRUTH_CHECK_ENABLED = _get("AI_TRUTH_CHECK_ENABLED", "0") in {"1", "true", "True"}
 
+# Herbie is the public bot identity. Legacy mentions remain accepted while users
+# update saved Telegram shortcuts and group-chat habits.
+BOT_NAME = _get("BOT_NAME", "Herbie")
+BOT_MENTION = _get("BOT_MENTION", "herbie").lstrip("@")
+BOT_MENTION_ALIASES = frozenset({BOT_MENTION, "gork", "guys_being_dudes_bot"})
+BOT_MENTION_PATTERN = "(?:" + "|".join(sorted(BOT_MENTION_ALIASES)) + ")"
+
 INSTAGRAM_SESSIONID = _get("INSTAGRAM_SESSIONID", required=False)
 # Netscape cookies.txt kept fresh by scripts/instagram_session/refresh_session.py
 # and mounted into the container. Takes precedence over INSTAGRAM_SESSIONID.

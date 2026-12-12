@@ -1,6 +1,6 @@
 # Telegram Video Download Bot
 
-A Telegram group bot that downloads media from YouTube, Instagram, Facebook, and other platforms, and also has an AI assistant ("Gork") powered by Google Gemini with live web-search grounding.
+A Telegram group bot that downloads media from YouTube, Instagram, Facebook, and other platforms, and also has a friendly AI assistant ("Herbie") powered by Google Gemini with live web-search grounding.
 
 ## Features
 
@@ -8,10 +8,10 @@ A Telegram group bot that downloads media from YouTube, Instagram, Facebook, and
 - Automatic detection of video/image links in messages.
 - Sends media directly to Telegram chats (subject to Telegram's 50MB upload limit).
 - Reply to a video with `bad bot` to re-process it for better Telegram compatibility.
-- **Gork AI assistant** — mention `@gork` (or the bot's username) in any message for a Gemini-powered reply with full web search grounding and recent chat history as context.
-- **Fact-check** — reply to any message with `@gork is this real` for a sourced verdict.
-- **GitHub issue creation** — `@gork open issue <title>` summarises the chat and files a GitHub issue.
-- **User memory** — a daily job condenses each person's messages into a per-chat profile that Gork uses for personal replies; `@gork memory` shows them.
+- **Herbie AI assistant** — mention `@herbie` (or the bot's username) in any message for a Gemini-powered reply with full web search grounding and recent chat history as context.
+- **Fact-check** — reply to any message with `@herbie is this real` for a sourced verdict.
+- **GitHub issue creation** — `@herbie open issue <title>` summarises the chat and files a GitHub issue.
+- **User memory** — a daily job condenses each person's messages into a per-chat profile that Herbie uses for personal replies; `@herbie memory` shows them.
 - **Chat allowlist** — only allowlisted chats and admin DMs are served; everything else is ignored.
 - All Gemini responses are grounded with Google Search, so answers reflect current events.
 
@@ -35,8 +35,8 @@ API_TOKEN=your_telegram_bot_token
 GEMINI_API_KEY=your_gemini_api_key
 
 # Optional
-GITHUB_TOKEN=your_github_pat          # for @gork open issue
-GITHUB_REPO=owner/repo                # for @gork open issue
+GITHUB_TOKEN=your_github_pat          # for @herbie open issue
+GITHUB_REPO=owner/repo                # for @herbie open issue
 INSTAGRAM_SESSIONID=your_sessionid   # optional fallback if cookies.txt is missing
 LOG_LEVEL=INFO                        # DEBUG | INFO | WARNING | ERROR
 LOG_JSON=0                            # 1 = structured JSON logs
@@ -49,7 +49,7 @@ LOG_JSON=0                            # 1 = structured JSON logs
 | Variable            | Description                                              | Required |
 |---------------------|----------------------------------------------------------|----------|
 | `API_TOKEN`         | Telegram Bot API token from @BotFather                   | Yes      |
-| `GEMINI_API_KEY`    | Google Gemini API key — powers all Gork AI features      | Yes (for AI) |
+| `GEMINI_API_KEY`    | Google Gemini API key — powers all Herbie AI features    | Yes (for AI) |
 | `GITHUB_TOKEN`      | GitHub personal access token for issue creation          | No       |
 | `GITHUB_REPO`       | `owner/repo` slug for issue creation                     | No       |
 | `INSTAGRAM_SESSIONID` | Instagram session cookie (fallback if cookies.txt is missing) | No |
@@ -130,7 +130,7 @@ docker compose down -v
 
 ## Data Persistence
 
-The bot stores chat messages in a SQLite database (pruned after 7 days) to give Gork conversation context and to build per-user memory profiles. The database lives in a named Docker volume (`bot_data`) mounted at `/data/bot_messages.db` inside the container.
+The bot stores chat messages in a SQLite database (pruned after 7 days) to give Herbie conversation context and to build per-user memory profiles. The database lives in a named Docker volume (`bot_data`) mounted at `/data/bot_messages.db` inside the container.
 
 - The volume **survives** `docker compose up --build -d` (normal deploys).
 - The volume is **deleted** only by `docker compose down -v` (explicit wipe).

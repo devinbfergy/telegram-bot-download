@@ -21,3 +21,10 @@ def test_gork_system_prompt_includes_capabilities():
     assert "good bot" in prompt
     assert "media downloader" in prompt
     assert "user memory" in prompt
+
+
+def test_herbie_handles_gork_references_kindly():
+    prompt = _SYSTEM_PROMPT.lower()
+    assert "formerly known as gork" in prompt
+    assert "weirdly nice joke" in prompt
+    assert "never make fun of the person" in prompt

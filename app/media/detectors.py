@@ -1,5 +1,6 @@
 import logging
 import re
+from urllib.parse import urlparse
 
 from yt_dlp import YoutubeDL
 from yt_dlp.utils import DownloadError
@@ -55,6 +56,26 @@ def is_image_url(url: str) -> bool:
     Checks if a URL points directly to an image file based on its extension.
     """
     return bool(IMAGE_EXTENSION_PATTERN.search(url.split("?")[0]))
+
+
+def is_known_media_host(url: str) -> bool:
+    """Return True for supported media hosts when probing cannot identify a URL."""
+    hostname = (urlparse(url).hostname or "").lower().removeprefix("www.")
+    return any(
+        hostname == domain or hostname.endswith(f".{domain}")
+        for domain in (
+            "youtube.com",
+            "youtu.be",
+            "instagram.com",
+            "tiktok.com",
+            "facebook.com",
+            "fb.watch",
+            "snapchat.com",
+            "x.com",
+            "twitter.com",
+            "reddit.com",
+        )
+    )
 
 
 def is_video_url(url: str, timeout: float | None = None) -> bool:

@@ -6,6 +6,7 @@ from app.media.detectors import (
     is_image_url,
     is_instagram_reel_url,
     is_instagram_url,
+    is_known_media_host,
     is_slideshow,
     is_tiktok_photo_url,
     is_tiktok_url,
@@ -55,6 +56,13 @@ def test_is_image_various_extensions():
 
 def test_is_image_with_query_params():
     assert is_image_url("https://example.com/photo.jpg?v=1234&size=large")
+
+
+def test_known_media_host_is_admitted_when_probe_fails():
+    assert is_known_media_host("https://www.youtube.com/watch?v=unavailable")
+    assert is_known_media_host("https://www.facebook.com/marketplace/item/123/")
+    assert is_known_media_host("https://snapchat.com/t/example")
+    assert not is_known_media_host("https://example.com/article")
 
 
 def test_is_image_case_insensitive():

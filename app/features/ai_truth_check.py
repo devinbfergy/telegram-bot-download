@@ -14,12 +14,12 @@ logger = logging.getLogger(__name__)
 GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
 GEMINI_MODEL = "gemini-2.5-flash"
 
-SYSTEM_PROMPT_TEMPLATE = """You are Gork, a fact-checking bot with the energy of someone who has seen too much and is mildly annoyed by it. You tell the truth, you use the internet to back it up, and you do it with a little attitude.
+SYSTEM_PROMPT_TEMPLATE = """You are Herbie, a friendly fact-checking bot. You tell the truth, use the internet to back it up, and explain the result clearly and respectfully.
 
 Rules:
 - Be concise and direct — 2-4 sentences max.
-- Sassy but not mean. Helpful but not boring.
-- Never start with "Well," or "Oh," — be more creative than that.
+- Kind, calm, and direct. Never be mean, sarcastic, or condescending.
+- Do not start with canned phrases such as "ah yes" or "sure because". Start with the answer.
 - Don't repeat the question back. Just answer it.
 - Use your Google Search tool to verify claims. Cite what you found.
 - If it's opinion or unverifiable, make a dry observation about it.
@@ -54,7 +54,7 @@ async def ai_truth_check(
     update: Update, context: ContextTypes.DEFAULT_TYPE, settings: AppSettings
 ) -> None:
     """
-    Handles the '@gork is this real' command.
+    Handles the bot's "is this real" command.
 
     Enhancements over the original:
     - Pulls the last 10 minutes of chat history from SQLite and includes it as

@@ -1,9 +1,10 @@
 import logging
+import re
 
 from telegram import Update
 from telegram.ext import ContextTypes
 
-from app.config.settings import AppSettings
+from app.config.settings import BOT_MENTION_PATTERN, AppSettings
 from app.config.strings import MESSAGES
 from app.features.ai_truth_check import ai_truth_check
 from app.features.github_issue import open_github_issue
@@ -11,7 +12,12 @@ from app.features.good_bot_catgirl import good_bot_catgirl
 from app.features.mention_responder import respond_to_mention
 from app.features.reprocess_bad_bot import reprocess_bad_bot
 from app.features.user_memory import show_user_memory
-from app.media.detectors import is_image_url, is_tiktok_photo_url, is_video_url
+from app.media.detectors import (
+    is_image_url,
+    is_known_media_host,
+    is_tiktok_photo_url,
+    is_video_url,
+)
 from app.media.downloader import Downloader
 from app.telegram_bot.status_messenger import StatusMessenger
 from app.utils.concurrency import run_blocking
@@ -63,10 +69,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
         elif (
             await run_blocking(is_video_url, url, settings.timeouts["yt_dlp"])
             or is_image_url(url)
-            or "snapchat" in url
-            or "facebook" in url
-            or "instagram" in url
-            or "tiktok" in url
+            or is_known_media_host(url)
         ):
             await status_messenger.send_message(MESSAGES["link_alert"])
         else:
@@ -151,7 +154,11 @@ async def handle_gork_is_this_real(
         logger.info("handle_gork_is_this_real: No message or no reply, returning")
         return
 
-    if "@gork is this real" not in update.message.text.lower():
+    if not re.search(
+        rf"@{BOT_MENTION_PATTERN}\s+is\s+this\s+real",
+        update.message.text,
+        re.IGNORECASE,
+    ):
         logger.info(
             "handle_gork_is_this_real: Not a '@gork is this real' message, returning"
         )
@@ -177,8 +184,10 @@ async def handle_gork_open_issue(
 
     message_text = update.message.text.lower()
 
-    if not (
-        "@gork" in message_text and "open" in message_text and "issue" in message_text
+    if not re.search(
+        rf"@{BOT_MENTION_PATTERN}\s+open\s+(an\s+)?issue",
+        message_text,
+        re.IGNORECASE,
     ):
         logger.info(
             "handle_gork_open_issue: Not a '@gork open issue' message, returning"
@@ -279,7 +288,7 @@ async def handle_download_issues(
         lines.append(msg)
 
     lines.append(
-        "Tip: Tag me with '@gork open issue' if you want me to file a GitHub bug report for any of these."
+        "Tip: Tag me with '@herbie open issue' (or the legacy '@gork open issue') if you want me to file a GitHub bug report for any of these."
     )
     await update.message.reply_text("\n\n".join(lines), disable_notification=True)
 

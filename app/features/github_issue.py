@@ -105,6 +105,10 @@ async def fetch_recent_messages(
 
             # Check for content before and after the trigger command
             for pattern in [
+                "@herbie open issue",
+                "@herbie open an issue",
+                "@guys_being_dudes_bot open issue",
+                "@guys_being_dudes_bot open an issue",
                 "@gork open issue",
                 "@gork open an issue",
                 "open issue",

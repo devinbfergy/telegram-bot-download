@@ -27,7 +27,7 @@ GitHub REST API.
 | `core/` | Exceptions, logging setup, shared types. |
 | `telegram-bot` | Builds the Application, gates updates, routes them to handlers, and logs messages. |
 | `media` | Turns a URL into media posted in the chat. |
-| `features` | Gork AI features and `bad bot` reprocessing. |
+| `features` | Herbie AI features and `bad bot` reprocessing. |
 | `utils` | URL extraction, the chat allowlist, temp files, `run_blocking`, and the SQLite store. |
 
 ```mermaid
