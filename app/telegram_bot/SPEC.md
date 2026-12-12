@@ -29,8 +29,9 @@ on that order:
   (`TEXT & ~COMMAND`).
 - **Group 2:** a passive logger. It stores every text or caption message in the SQLite store and never
   stops propagation.
-- **JobQueue:** `user_memory_cron_job` runs every `user_memory_interval_hours`, starting 60 s after
-  boot, unless the feature is disabled.
+- **JobQueue:** `user_memory_cron_job` runs every `user_memory_interval_hours`, and
+  `event_memory_cron_job` runs every `event_memory_interval_hours`; each starts shortly after boot
+  unless its feature is disabled.
 
 A new trigger must go above the catch-all. If it doesn't, the URL downloader also processes the message.
 

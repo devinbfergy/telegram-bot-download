@@ -458,10 +458,12 @@ def test_register_jobs_with_job_queue():
 
     register_jobs(app)
 
-    app.job_queue.run_repeating.assert_called_once()
-    kwargs = app.job_queue.run_repeating.call_args.kwargs
-    assert kwargs["name"] == "user_memory_update"
-    assert kwargs["interval"] == 12.0 * 3600
+    jobs = {
+        call.kwargs["name"]: call.kwargs
+        for call in app.job_queue.run_repeating.call_args_list
+    }
+    assert jobs["user_memory_update"]["interval"] == 12.0 * 3600
+    assert "event_memory_update" in jobs
 
 
 @pytest.mark.asyncio

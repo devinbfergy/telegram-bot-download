@@ -21,6 +21,7 @@ def test_gork_system_prompt_includes_capabilities():
     assert "good bot" in prompt
     assert "media downloader" in prompt
     assert "user memory" in prompt
+    assert "shared event memory" in prompt
 
 
 def test_herbie_handles_gork_references_kindly():

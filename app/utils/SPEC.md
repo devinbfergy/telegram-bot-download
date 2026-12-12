@@ -25,6 +25,8 @@ Helpers without Telegram-specific flow that any layer may use:
 - The `user_memories` table is keyed by `(chat_id, user_id)` and holds the profile text and
   `updated_at`. `init_db_sync` creates the schema idempotently at startup and migrates older tables
   that lack `chat_id`.
+- The `event_memories` table is keyed by `(chat_id, event_key)` and stores structured shared event
+  logistics. Events are retained for 90 days and are always queried with an explicit chat ID.
 - Every async accessor runs its query in `asyncio.to_thread`. Callers never touch `sqlite3` directly.
 - The path comes from `SQLITE_DB_PATH` (default `/data/bot_messages.db`, on the persistent volume).
 

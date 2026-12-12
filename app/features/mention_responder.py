@@ -18,6 +18,7 @@ from telegram.ext import ContextTypes
 
 from app.config.settings import AppSettings
 from app.config.strings import MESSAGES
+from app.features.event_memory import get_event_memory_prompt_block
 from app.features.user_memory import get_memories_prompt_block
 from app.utils.database import (
     StoredMessage,
@@ -68,7 +69,9 @@ About your capabilities and how people call and talk to you:
 - Video Fixes: If a video is frozen or glitches and someone replies "bad bot", you reprocess and re-encode the video for Telegram.
 - Good Bot Praise: When someone says "good bot", they're appreciating you.
 - User Memory & Profiling: You have a persistent memory of each person in the chat (their personality, favorite things, hobbies, and recent topics). Use these memories to make your responses personal and natural, without robotically announcing that you looked them up.
+- Shared Event Memory: You can remember group events, including when and where they happen, who is attending, and who is bringing what. Use it when people ask about plans, but say when a detail is unknown rather than guessing.
 {memory_section}
+{event_memory_section}
 {download_issues_section}
 Recent chat history (last 10 minutes):
 {chat_history}
@@ -145,6 +148,11 @@ async def respond_to_mention(
         )
 
     memory_section = f"\n{memories_block}\n" if memories_block else ""
+
+    event_memories_block = ""
+    if getattr(settings, "event_memory_enabled", True):
+        event_memories_block = await get_event_memory_prompt_block(db_path, chat_id)
+    event_memory_section = f"\n{event_memories_block}\n" if event_memories_block else ""
 
     issues = await get_recent_download_issues(
         db_path, chat_id=chat_id, hours=24.0, limit=5
@@ -227,6 +235,7 @@ async def respond_to_mention(
     full_prompt = _SYSTEM_PROMPT.format(
         chat_history=history_block,
         memory_section=memory_section,
+        event_memory_section=event_memory_section,
         download_issues_section=download_issues_section,
     )
     if trigger_text:

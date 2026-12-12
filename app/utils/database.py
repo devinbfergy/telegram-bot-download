@@ -21,6 +21,7 @@ logger = logging.getLogger(__name__)
 MESSAGE_RETENTION_SECONDS = (
     7 * 24 * 60 * 60
 )  # 7 days (guarantees last day of messages are kept)
+EVENT_RETENTION_SECONDS = 90 * 24 * 60 * 60
 DEFAULT_CONTEXT_MINUTES = 10
 
 
@@ -54,6 +55,18 @@ class DownloadIssue(NamedTuple):
     username: str | None = None
     first_name: str | None = None
     id: int | None = None
+
+
+class EventMemory(NamedTuple):
+    id: int
+    chat_id: int
+    title: str
+    event_when: str | None
+    location: str | None
+    people: str | None
+    items: str | None
+    details: str | None
+    updated_at: float
 
 
 # ---------------------------------------------------------------------------
@@ -142,6 +155,25 @@ def init_db_sync(db_path: str) -> None:
         conn.execute("""
             CREATE INDEX IF NOT EXISTS idx_download_issues_timestamp
             ON download_issues (timestamp)
+        """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS event_memories (
+                id           INTEGER PRIMARY KEY AUTOINCREMENT,
+                chat_id      INTEGER NOT NULL,
+                event_key    TEXT NOT NULL,
+                title        TEXT NOT NULL,
+                event_when   TEXT,
+                location     TEXT,
+                people       TEXT,
+                items        TEXT,
+                details      TEXT,
+                updated_at   REAL NOT NULL,
+                UNIQUE (chat_id, event_key)
+            )
+        """)
+        conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_event_memories_chat_updated
+            ON event_memories (chat_id, updated_at)
         """)
         conn.commit()
         logger.info("database.initialized db_path=%s", db_path)
@@ -475,6 +507,85 @@ def _get_recent_download_issues_sync(
         conn.close()
 
 
+def _upsert_event_memory_sync(
+    db_path: str,
+    chat_id: int,
+    event_key: str,
+    title: str,
+    event_when: str | None,
+    location: str | None,
+    people: str | None,
+    items: str | None,
+    details: str | None,
+) -> None:
+    now = time.time()
+    conn = sqlite3.connect(db_path)
+    try:
+        conn.execute(
+            """
+            INSERT INTO event_memories
+                (chat_id, event_key, title, event_when, location, people, items, details, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(chat_id, event_key) DO UPDATE SET
+                title = excluded.title,
+                event_when = excluded.event_when,
+                location = excluded.location,
+                people = excluded.people,
+                items = excluded.items,
+                details = excluded.details,
+                updated_at = excluded.updated_at
+            """,
+            (
+                chat_id,
+                event_key,
+                title,
+                event_when,
+                location,
+                people,
+                items,
+                details,
+                now,
+            ),
+        )
+        conn.execute(
+            "DELETE FROM event_memories WHERE updated_at < ?",
+            (now - EVENT_RETENTION_SECONDS,),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def _get_recent_event_memories_sync(
+    db_path: str, chat_id: int, days: float = 90.0, limit: int = 20
+) -> list[EventMemory]:
+    cutoff = time.time() - (days * 24 * 60 * 60)
+    try:
+        conn = sqlite3.connect(db_path)
+    except sqlite3.Error as exc:
+        logger.warning("database: could not connect to %s: %s", db_path, exc)
+        return []
+    try:
+        rows = conn.execute(
+            """
+            SELECT id, chat_id, title, event_when, location, people, items, details, updated_at
+            FROM event_memories
+            WHERE chat_id = ? AND updated_at >= ?
+            ORDER BY updated_at DESC
+            LIMIT ?
+            """,
+            (chat_id, cutoff, limit),
+        ).fetchall()
+        return [EventMemory(*row) for row in rows]
+    except sqlite3.Error as exc:
+        logger.warning(
+            "database: query failed in _get_recent_event_memories_sync: %s", exc
+        )
+        return []
+    finally:
+        conn.close()
+
+
 # ---------------------------------------------------------------------------
 # Async public API
 # ---------------------------------------------------------------------------
@@ -623,6 +734,62 @@ async def get_recent_download_issues(
     return await asyncio.to_thread(
         _get_recent_download_issues_sync, db_path, chat_id, hours, limit
     )
+
+
+async def upsert_event_memory(
+    db_path: str,
+    chat_id: int,
+    event_key: str,
+    title: str,
+    event_when: str | None = None,
+    location: str | None = None,
+    people: str | None = None,
+    items: str | None = None,
+    details: str | None = None,
+) -> None:
+    """Create or update one event in a specific chat."""
+    await asyncio.to_thread(
+        _upsert_event_memory_sync,
+        db_path,
+        chat_id,
+        event_key,
+        title,
+        event_when,
+        location,
+        people,
+        items,
+        details,
+    )
+
+
+async def get_recent_event_memories(
+    db_path: str, chat_id: int, days: float = 90.0, limit: int = 20
+) -> list[EventMemory]:
+    """Retrieve event memories belonging only to ``chat_id``."""
+    return await asyncio.to_thread(
+        _get_recent_event_memories_sync, db_path, chat_id, days, limit
+    )
+
+
+def format_event_memories(events: list[EventMemory]) -> str:
+    """Format shared event facts for an AI prompt."""
+    if not events:
+        return "(no remembered events)"
+    lines: list[str] = []
+    for event in events:
+        parts = [f"- {event.title}"]
+        if event.event_when:
+            parts.append(f"when: {event.event_when}")
+        if event.location:
+            parts.append(f"where: {event.location}")
+        if event.people:
+            parts.append(f"people: {event.people}")
+        if event.items:
+            parts.append(f"bringing: {event.items}")
+        if event.details:
+            parts.append(event.details)
+        lines.append("; ".join(parts))
+    return "\n".join(lines)
 
 
 def format_download_issues(issues: list[DownloadIssue]) -> str:

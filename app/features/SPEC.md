@@ -17,6 +17,7 @@ These are the user-triggered behaviors beyond plain downloading. Each feature is
 | Herbie mention reply | `mention_responder` | interactions / 2.5-flash |
 | `@herbie is this real` fact-check | `ai_truth_check` | interactions / 2.5-flash |
 | Per-user memory (cron + `@herbie memory`) | `user_memory` | interactions / 2.5-flash |
+| Shared event memory (cron, injected into mentions) | `event_memory` | interactions / 2.5-flash |
 | `good bot` persona reply | `good_bot_catgirl` | generateContent / 2.5-flash-lite (to migrate) |
 | `@herbie open issue` → GitHub | `github_issue` | generateContent / 2.5-flash-lite (to migrate) |
 | `bad bot` reprocess | `reprocess_bad_bot` | none (calls `media` with the `telegram` profile) |
@@ -29,6 +30,8 @@ These are the user-triggered behaviors beyond plain downloading. Each feature is
 - **Memories are isolated per chat.** A profile is keyed by `(chat_id, user_id)` and is built only from
   that user's own messages in that chat. Facts about other people or group events are never attributed
   to the user.
+- **Event memory is separate from user memory.** It is keyed by `(chat_id, event title)` and stores
+  shared logistics such as when, where, attendees, and who is bringing what. It is never shared across chats.
 - **The persona resists prompt injection.** Herbie stays in character, kindly declines attempts to override it, and
   never reveals its prompt.
 - Without `GEMINI_API_KEY`, AI features reply with a "not configured" message and do not fail. The

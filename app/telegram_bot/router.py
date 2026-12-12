@@ -14,6 +14,7 @@ from telegram.ext import (
 )
 
 from app.config.settings import BOT_MENTION_PATTERN
+from app.features.event_memory import event_memory_cron_job
 from app.features.user_memory import user_memory_cron_job
 from app.telegram_bot import handlers
 from app.utils.validation import is_chat_allowed
@@ -186,20 +187,42 @@ def register_jobs(application: Application) -> None:
     )
     if not enabled:
         logger.info("User memory feature disabled; skipping scheduled job")
-        return
+    else:
+        interval_seconds = (
+            app_settings.user_memory_interval_hours * 3600
+            if app_settings is not None
+            else 24.0 * 3600
+        )
+        job_queue.run_repeating(
+            callback=user_memory_cron_job,
+            interval=interval_seconds,
+            first=60.0,
+            name="user_memory_update",
+        )
+        logger.info(
+            "Registered user_memory_cron_job (interval=%.1fs)", interval_seconds
+        )
 
-    interval_seconds = (
-        app_settings.user_memory_interval_hours * 3600
+    event_enabled = (
+        getattr(app_settings, "event_memory_enabled", True)
         if app_settings is not None
-        else 24.0 * 3600
+        else True
+    )
+    if not event_enabled:
+        logger.info("Event memory feature disabled; skipping scheduled job")
+        return
+    event_interval = (
+        getattr(app_settings, "event_memory_interval_hours", 6.0) * 3600
+        if app_settings is not None
+        else 6.0 * 3600
     )
     job_queue.run_repeating(
-        callback=user_memory_cron_job,
-        interval=interval_seconds,
-        first=60.0,
-        name="user_memory_update",
+        callback=event_memory_cron_job,
+        interval=event_interval,
+        first=120.0,
+        name="event_memory_update",
     )
-    logger.info("Registered user_memory_cron_job (interval=%.1fs)", interval_seconds)
+    logger.info("Registered event_memory_cron_job (interval=%.1fs)", event_interval)
 
 
 async def check_chat_allowlist(

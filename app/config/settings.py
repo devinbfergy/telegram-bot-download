@@ -81,6 +81,11 @@ USER_MEMORY_ENABLED = _get("USER_MEMORY_ENABLED", "1") in {"1", "true", "True"}
 USER_MEMORY_INTERVAL_HOURS = float(_get("USER_MEMORY_INTERVAL_HOURS", "24.0"))
 USER_MEMORY_WINDOW_HOURS = float(_get("USER_MEMORY_WINDOW_HOURS", "24.0"))
 
+# Shared event memory settings
+EVENT_MEMORY_ENABLED = _get("EVENT_MEMORY_ENABLED", "1") in {"1", "true", "True"}
+EVENT_MEMORY_INTERVAL_HOURS = float(_get("EVENT_MEMORY_INTERVAL_HOURS", "6.0"))
+EVENT_MEMORY_WINDOW_HOURS = float(_get("EVENT_MEMORY_WINDOW_HOURS", "168.0"))
+
 # Chat allowlist settings
 # 1. Guys* Being Dudes: -1001400184101
 # 3. Clints (Sams) wedding: -5199749336
@@ -126,6 +131,11 @@ class AppSettings:
     user_memory_enabled: bool = USER_MEMORY_ENABLED
     user_memory_interval_hours: float = USER_MEMORY_INTERVAL_HOURS
     user_memory_window_hours: float = USER_MEMORY_WINDOW_HOURS
+
+    # Shared event memory settings
+    event_memory_enabled: bool = EVENT_MEMORY_ENABLED
+    event_memory_interval_hours: float = EVENT_MEMORY_INTERVAL_HOURS
+    event_memory_window_hours: float = EVENT_MEMORY_WINDOW_HOURS
 
     # Chat allowlist settings
     allowed_chat_ids: set[int] = None  # type: ignore
