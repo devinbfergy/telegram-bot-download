@@ -87,7 +87,7 @@ EVENT_MEMORY_INTERVAL_HOURS = float(_get("EVENT_MEMORY_INTERVAL_HOURS", "6.0"))
 EVENT_MEMORY_WINDOW_HOURS = float(_get("EVENT_MEMORY_WINDOW_HOURS", "168.0"))
 
 # Scheduled message settings. Times in user requests are interpreted here.
-BOT_TIMEZONE = _get("BOT_TIMEZONE", "UTC")
+BOT_TIMEZONE = _get("BOT_TIMEZONE", "America/Chicago")
 
 # Chat allowlist settings
 # 1. Guys* Being Dudes: -1001400184101

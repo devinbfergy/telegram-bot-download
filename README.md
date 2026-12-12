@@ -62,7 +62,7 @@ LOG_JSON=0                            # 1 = structured JSON logs
 | `SQLITE_DB_PATH`    | SQLite file (default: `/data/bot_messages.db`)           | No       |
 | `USER_MEMORY_ENABLED` | `0` disables the memory job (default: `1`)             | No       |
 | `USER_MEMORY_INTERVAL_HOURS` / `USER_MEMORY_WINDOW_HOURS` | Memory job interval / message window (default: 24) | No |
-| `BOT_TIMEZONE` | Timezone used when parsing scheduled message times (default: `UTC`) | No |
+| `BOT_TIMEZONE` | Timezone used when parsing scheduled message times (default: `America/Chicago`) | No |
 
 ### Instagram session cookies
 

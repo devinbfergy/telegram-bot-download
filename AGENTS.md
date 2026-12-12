@@ -250,7 +250,7 @@ pre-commit install
 | `SQLITE_DB_PATH` | SQLite message store | No | `/data/bot_messages.db` |
 | `USER_MEMORY_ENABLED` | `0` disables the memory job | No | `1` |
 | `USER_MEMORY_INTERVAL_HOURS` / `USER_MEMORY_WINDOW_HOURS` | Memory job interval / message window | No | `24` / `24` |
-| `BOT_TIMEZONE` | Timezone used when parsing scheduled message times | No | `UTC` |
+| `BOT_TIMEZONE` | Timezone used when parsing scheduled message times | No | `America/Chicago` |
 | `INSTAGRAM_COOKIE_FILE` | Netscape cookies.txt for Instagram (compose: `/data/secrets/instagram_cookies.txt`) | No | "" |
 | `INSTAGRAM_SESSIONID` | Fallback Instagram session cookie if cookies.txt is missing | No | "" |
 
